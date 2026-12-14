@@ -5,6 +5,8 @@ import TreeView from '../components/TreeView';
 import UploadZone from '../components/UploadZone';
 import Toolbar from '../components/Toolbar';
 import SpellChecker from '../components/SpellChecker';
+import BatchAddModal from '../components/BatchAddModal';
+import { applyBatch } from '../components/batchFolders';
 import { captureElement, downloadCanvas } from '../components/ScreenshotHelper';
 
 // Natural sort comparator
@@ -80,6 +82,7 @@ export default function Home() {
   const [expandAll, setExpandAll] = useState(null);
   const [issues, setIssues] = useState([]);
   const [scanning, setScanning] = useState(false);
+  const [batchTarget, setBatchTarget] = useState(null); // folder path the batch modal opens on, or null when closed
   const autoSaveRef = useRef(null);
   const pollRef = useRef(null);
   const structureRef = useRef(structure);
@@ -383,6 +386,37 @@ export default function Home() {
     }
   }, [addToast]);
 
+  // Batch add folders: merge into the chosen folder, then save straight away
+  const handleBatchApply = useCallback((targetPath, plan) => {
+    const current = structureRef.current;
+    if (!current) return;
+    let result;
+    try {
+      result = applyBatch(current, targetPath, plan);
+    } catch (err) {
+      addToast(err.message, 'error');
+      return;
+    }
+    setBatchTarget(null);
+    if (result.created === 0) {
+      addToast('Nothing new to add — those folders already exist', 'info');
+      return;
+    }
+    const cleaned = cleanStructure(result.structure);
+    setStructure(cleaned);
+    structureRef.current = cleaned;
+    setUnsavedChanges(true);
+    setIssues([]);
+    addToast(`Added ${result.created} folder${result.created === 1 ? '' : 's'}`, 'success');
+    saveStructure(cleaned);
+  }, [addToast, saveStructure]);
+
+  const handleStartEmpty = useCallback(() => {
+    setStructure({ id: 'root', name: 'Root', type: 'folder', children: [] });
+    setUnsavedChanges(true);
+    setBatchTarget([]);
+  }, []);
+
   // Remove .gitkeep handler
   const handleRemoveGitkeep = useCallback(() => {
     if (!structure) return;
@@ -461,7 +495,7 @@ export default function Home() {
       {/* Main Content */}
       <main style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         {!structure ? (
-          <UploadZone onUpload={handleUpload} />
+          <UploadZone onUpload={handleUpload} onStartEmpty={handleStartEmpty} />
         ) : (
           <>
             <Toolbar
@@ -478,6 +512,7 @@ export default function Home() {
               onFixAll={handleFixAll}
               onScreenshot={handleScreenshot}
               onRemoveGitkeep={handleRemoveGitkeep}
+              onBatchAdd={() => setBatchTarget([])}
             />
 
             {/* Issues Panel */}
@@ -568,11 +603,21 @@ export default function Home() {
                 expandAll={expandAll}
                 issues={issues}
                 treeRef={treeRef}
+                onBatchAdd={(path) => setBatchTarget(path)}
               />
             </div>
           </>
         )}
       </main>
+
+      {batchTarget && structure && (
+        <BatchAddModal
+          structure={structure}
+          initialTargetPath={batchTarget}
+          onApply={handleBatchApply}
+          onClose={() => setBatchTarget(null)}
+        />
+      )}
 
       {/* Toast Container */}
       <div className="toast-container">

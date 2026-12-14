@@ -3,7 +3,7 @@
 export default function Toolbar({
   onSave, onExport, searchTerm, onSearchChange,
   unsavedChanges, onExpandAll, onCollapseAll, onScan, scanning,
-  issueCount, onFixAll, onScreenshot, onRemoveGitkeep
+  issueCount, onFixAll, onScreenshot, onRemoveGitkeep, onBatchAdd
 }) {
   const btnStyle = (color) => ({
     padding: '8px 16px',
@@ -43,6 +43,20 @@ export default function Toolbar({
       </button>
       <button onClick={onScreenshot} style={btnStyle()}>
         📸 Screenshot
+      </button>
+
+      <div style={separatorStyle} />
+
+      {/* Editing */}
+      <button
+        onClick={onBatchAdd}
+        style={{
+          ...btnStyle('rgba(34,197,94,0.12)'),
+          border: '1px solid rgba(34,197,94,0.3)',
+          color: 'var(--accent-green)'
+        }}
+      >
+        📂 Batch Add Folders
       </button>
 
       <div style={separatorStyle} />

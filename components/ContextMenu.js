@@ -19,6 +19,7 @@ export default function ContextMenu({ x, y, node, onAction, onClose, isFirst, is
     ...(isFolder ? [
       { label: '📁 New Folder', action: 'newFolder' },
       { label: '📄 New File', action: 'newFile' },
+      { label: '📂 Batch Add Folders…', action: 'batchAdd' },
       { divider: true },
     ] : []),
     { label: '✏️ Rename', action: 'rename' },

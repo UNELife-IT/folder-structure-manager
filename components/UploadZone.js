@@ -2,7 +2,7 @@
 
 import { useState, useRef } from 'react';
 
-export default function UploadZone({ onUpload }) {
+export default function UploadZone({ onUpload, onStartEmpty }) {
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef(null);
 
@@ -22,8 +22,8 @@ export default function UploadZone({ onUpload }) {
 
   return (
     <div style={{
-      flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
-      padding: '40px'
+      flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+      gap: '20px', padding: '40px'
     }}>
       <div
         onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
@@ -73,6 +73,22 @@ export default function UploadZone({ onUpload }) {
           style={{ display: 'none' }}
         />
       </div>
+      {onStartEmpty && (
+        <button
+          onClick={onStartEmpty}
+          style={{
+            padding: '8px 18px',
+            background: 'var(--bg-tertiary)',
+            border: '1px solid var(--border-color)',
+            borderRadius: 'var(--radius-sm)',
+            color: 'var(--text-secondary)',
+            fontSize: '0.88rem',
+            cursor: 'pointer'
+          }}
+        >
+          📂 Or start empty and batch add folders
+        </button>
+      )}
     </div>
   );
 }

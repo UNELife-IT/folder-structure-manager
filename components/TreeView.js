@@ -4,7 +4,7 @@ import { useState, useCallback, useRef } from 'react';
 import TreeNode from './TreeNode';
 import ContextMenu from './ContextMenu';
 
-export default function TreeView({ structure, onChange, searchTerm, addToast, expandAll, issues, treeRef }) {
+export default function TreeView({ structure, onChange, searchTerm, addToast, expandAll, issues, treeRef, onBatchAdd }) {
   const [contextMenu, setContextMenu] = useState(null);
   const [dragState, setDragState] = useState({ dragging: null, dropTarget: null, dropPosition: null });
   const internalRef = useRef(null);
@@ -143,6 +143,10 @@ export default function TreeView({ structure, onChange, searchTerm, addToast, ex
         addToast(`Created folder "${name}"`, 'success');
         break;
       }
+      case 'batchAdd': {
+        if (onBatchAdd) onBatchAdd(path);
+        break;
+      }
       case 'newFile': {
         const name = prompt('File name (include extension):');
         if (!name) return;
@@ -190,7 +194,7 @@ export default function TreeView({ structure, onChange, searchTerm, addToast, ex
         break;
       }
     }
-  }, [contextMenu, structure, onChange, addToast, handleMoveUp, handleMoveDown]);
+  }, [contextMenu, structure, onChange, addToast, handleMoveUp, handleMoveDown, onBatchAdd]);
 
   // --- Drag and drop ---
 
